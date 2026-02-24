@@ -16,13 +16,12 @@ class FoodItem extends Model
         'price',
         'category',
         'is_available',
-        'image',
     ];
 
     protected function casts(): array
     {
         return [
-            'price' => 'decimal:2',
+            'price' => 'decimal:1',
             'is_available' => 'boolean',
         ];
     }
