@@ -1,4 +1,4 @@
-# CLAUDE.md — Restaurant POS Backend
+# Restaurant POS Backend
 
 This file is the **AI Agent instruction guide** for developing the Restaurant POS Backend.
 Read this entire file before writing any code.
