@@ -20,9 +20,11 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     Route::get('/food-items', [FoodItemController::class, 'getAll']);
     Route::post('/food-items', [FoodItemController::class, 'create']);
+    Route::get('/food-items/categories', [FoodItemController::class, 'getCategories']);
     Route::get('/food-items/{foodItem}', [FoodItemController::class, 'getDetail']);
     Route::put('/food-items/{foodItem}', [FoodItemController::class, 'update']);
     Route::delete('/food-items/{foodItem}', [FoodItemController::class, 'delete']);
+
 
     Route::get('/orders', [OrderController::class, 'getAll']);
     Route::post('/orders', [OrderController::class, 'create']);

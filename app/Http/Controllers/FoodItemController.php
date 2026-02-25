@@ -37,4 +37,9 @@ class FoodItemController
     {
         return $this->foodItemService->deleteFoodItem($foodItem);
     }
+
+    public function getCategories(): JsonResponse
+    {
+        return $this->foodItemService->getCategories();
+    }
 }

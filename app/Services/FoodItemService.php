@@ -44,4 +44,10 @@ class FoodItemService extends Service
 
         return $this->successResponse(null, 'Food item deleted successfully');
     }
+
+    public function getCategories(): JsonResponse
+    {
+        $categories = FoodItem::select('category')->get();
+        return $this->successResponse($categories, 'Food categories retrieved successfully');
+    }
 }
