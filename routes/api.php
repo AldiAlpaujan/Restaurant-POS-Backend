@@ -16,8 +16,6 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/profile', [AuthController::class, 'profile']);
 
-    Route::get('/tables/{table}', [TableController::class, 'show']);
-
     Route::get('/food-items', [FoodItemController::class, 'getAll']);
     Route::post('/food-items', [FoodItemController::class, 'create']);
     Route::get('/food-items/categories', [FoodItemController::class, 'getCategories']);

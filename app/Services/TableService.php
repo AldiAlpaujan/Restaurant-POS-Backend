@@ -14,10 +14,4 @@ class TableService extends Service
         return $this->successResponse($tables, 'Tables retrieved successfully');
     }
 
-    public function getTableWithActiveOrder(Table $table): JsonResponse
-    {
-        $table->load('activeOrder.items.foodItem');
-
-        return $this->successResponse($table, 'Table retrieved successfully');
-    }
 }

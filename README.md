@@ -314,7 +314,6 @@ resources/views/
 | Method | Endpoint | Auth | Description |
 | --- | --- | --- | --- |
 | GET | `/api/tables` | No | List all tables with status |
-| GET | `/api/tables/{table}` | Yes | Get table detail with active order |
 
 #### GET `/api/tables`
 
@@ -330,10 +329,6 @@ resources/views/
     ]
 }
 ```
-
-#### GET `/api/tables/{table}`
-
-Returns the table along with its currently open order (if any), including all order items.
 
 ---
 
