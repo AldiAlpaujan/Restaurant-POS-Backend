@@ -12,8 +12,21 @@ class FoodItemService extends Service
     {
         $query = FoodItem::query()->orderBy('category')->orderBy('name');
 
-        if ($request->boolean('page')) {
+        if ($request->filled('category')) {
+            $query->where('category', $request->string('category'));
+        }
+
+        if ($request->has('page')) {
             return $this->handlePagedData($request, $query, ['name', 'category', 'description']);
+        }
+
+        if ($request->filled('search')) {
+            $q = '%'.$request->string('search').'%';
+            $query->where(function ($q2) use ($q): void {
+                $q2->orWhere('name', 'like', $q)
+                    ->orWhere('category', 'like', $q)
+                    ->orWhere('description', 'like', $q);
+            });
         }
 
         return $this->successResponse($query->get(), 'Food items retrieved successfully');
@@ -48,6 +61,7 @@ class FoodItemService extends Service
     public function getCategories(): JsonResponse
     {
         $categories = FoodItem::select('category')->get();
+
         return $this->successResponse($categories, 'Food categories retrieved successfully');
     }
 }
