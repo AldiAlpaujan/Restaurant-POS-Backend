@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\OrderStatusEnum;
+use App\Exceptions\ErrorFilter;
+use App\Models\FoodItem;
+use App\Models\Order;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
+
+class OrderItemService extends Service
+{
+    public function __construct(private OrderService $orderService) {}
+
+    public function addItem(Order $order, array $data): JsonResponse
+    {
+        if ($order->status === OrderStatusEnum::Closed) {
+            throw ErrorFilter::badRequestMessage('Cannot add items to a closed order.');
+        }
+
+        $trx = DB::transaction(function () use ($order, $data) {
+            foreach ($data['items'] as $item) {
+                $foodItem = FoodItem::findOrFail($item['food_item_id']);
+
+                if (! $foodItem->is_available) {
+                    throw ErrorFilter::badRequestMessage(message: "Food item '{$foodItem->name}' is not available.");
+                }
+
+                $order->items()->create([
+                    'food_item_id' => $foodItem->id,
+                    'quantity' => $item['quantity'],
+                    'price' => $foodItem->price,
+                    'subtotal' => $foodItem->price * $item['quantity'],
+                    'notes' => $item['notes'] ?? null,
+                ]);
+            }
+
+            $this->orderService->recalculateTotal($order);
+
+            return $order;
+        });
+
+        return $this->successResponse($trx->load('items'), 'Item added to order successfully', 201);
+    }
+}

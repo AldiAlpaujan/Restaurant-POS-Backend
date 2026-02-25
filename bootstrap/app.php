@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\ErrorFilter;
+use App\Http\Middleware\AuthMiddleware;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
@@ -20,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias(['auth' => AuthMiddleware::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (Throwable $e, Request $request) {
@@ -28,13 +29,15 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
+            $originalException = $e->getPrevious() ?: $e;
+
             return match (true) {
                 $e instanceof ErrorFilter => $e->render(),
+                $e instanceof AuthenticationException => ErrorFilter::unauthorized()->render(),
                 $e instanceof ValidationException => ErrorFilter::badRequestModel($e->errors())->render(),
-                $e instanceof ModelNotFoundException => ErrorFilter::resourceNotFound()->render(),
+                $originalException instanceof ModelNotFoundException => ErrorFilter::resourceNotFound()->render(),
                 $e instanceof NotFoundHttpException => ErrorFilter::routeNotFound()->render(),
                 $e instanceof MethodNotAllowedHttpException => ErrorFilter::routeNotFound()->render(),
-                $e instanceof AuthenticationException => ErrorFilter::unauthorized()->render(),
                 default => ErrorFilter::internalServerError(
                     app()->hasDebugModeEnabled() ? $e->getMessage() : null
                 )->render(),
