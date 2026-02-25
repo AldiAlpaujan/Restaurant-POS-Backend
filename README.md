@@ -343,6 +343,7 @@ Returns the table along with its currently open order (if any), including all or
 | --- | --- | --- | --- |
 | GET | `/api/food-items` | Yes | List all food items (supports pagination) |
 | POST | `/api/food-items` | Yes | Create a food item |
+| GET | `/api/food-items/categories` | Yes | Get list of food categories |
 | GET | `/api/food-items/{foodItem}` | Yes | Get food item detail |
 | PUT | `/api/food-items/{foodItem}` | Yes | Update a food item |
 | DELETE | `/api/food-items/{foodItem}` | Yes | Soft delete a food item |
