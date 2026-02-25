@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Restaurant POS backend built on **Laravel 12** (PHP 8.2+). The project is in early development — core domain logic (Services, Validators, Controllers) has not yet been implemented. The database is MySQL (`restaurant_pos`), running on port 7000 in development.
+Restaurant POS backend built on **Laravel 12** (PHP 8.2+). The project is in early development — core domain logic (Services, Validators, Controllers) has not yet been implemented. The database is MySQL (`restaurant_pos`), running on port 8000 in development.
 
 ## Commands
 
@@ -21,7 +21,7 @@ composer run setup   # Install deps, copy .env, generate key, migrate, npm insta
 ### Development
 
 ```bash
-composer run dev     # Starts server (port 7000), queue worker, log watcher (pail), and Vite concurrently
+composer run dev     # Starts server (port 8000), queue worker, log watcher (pail), and Vite concurrently
 
 ```
 
@@ -84,7 +84,7 @@ php artisan tinker
 
 ### Environment
 
-- App served on `http://localhost:7000`
+- App served on `http://localhost:8000`
 - Frontend (separate) expected at `http://localhost:5173`
 - DB: MySQL, database `restaurant_pos`, user `root`/`root`
 - Queue/cache/session all use the `database` driver in local dev
