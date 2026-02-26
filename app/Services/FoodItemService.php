@@ -60,7 +60,7 @@ class FoodItemService extends Service
 
     public function getCategories(): JsonResponse
     {
-        $categories = FoodItem::select('category')->get();
+        $categories = FoodItem::select('category')->distinct()->pluck('category');
 
         return $this->successResponse($categories, 'Food categories retrieved successfully');
     }
