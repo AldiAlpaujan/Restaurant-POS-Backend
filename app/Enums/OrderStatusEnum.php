@@ -6,4 +6,5 @@ enum OrderStatusEnum: string
 {
     case Open = 'open';
     case Closed = 'closed';
+    case Reserved = 'reserved';
 }

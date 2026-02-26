@@ -16,6 +16,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/profile', [AuthController::class, 'profile']);
 
+    Route::put('/tables/{table}/status', [TableController::class, 'updateStatus']);
+
     Route::get('/food-items', [FoodItemController::class, 'getAll']);
     Route::post('/food-items', [FoodItemController::class, 'create']);
     Route::get('/food-items/categories', [FoodItemController::class, 'getCategories']);
@@ -27,6 +29,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/orders', [OrderController::class, 'getAll']);
     Route::post('/orders', [OrderController::class, 'create']);
     Route::get('/orders/{order}', [OrderController::class, 'getDetail']);
+    Route::delete('/orders/{order}', [OrderController::class, 'delete']);
     Route::get('/orders/{table}/get-detail-from-table', [OrderController::class, 'getDetailFromTable']);
     Route::put('/orders/{order}/close', [OrderController::class, 'close']);
     Route::get('/orders/{order}/receipt', [OrderController::class, 'receipt']);

@@ -38,6 +38,11 @@ class OrderController
         return $this->orderService->closeOrder($order);
     }
 
+    public function delete(Order $order): JsonResponse
+    {
+        return $this->orderService->deleteOrder($order);
+    }
+
     public function receipt(Order $order): Response
     {
         return $this->orderService->generateReceipt($order);

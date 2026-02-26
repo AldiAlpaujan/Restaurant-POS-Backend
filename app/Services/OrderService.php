@@ -35,13 +35,20 @@ class OrderService extends Service
             throw ErrorFilter::badRequestMessage('Table is already occupied.');
         }
 
+        if ($table->status === TableStatusEnum::Inactive) {
+            throw ErrorFilter::badRequestMessage('Table is inactive and cannot accept orders.');
+        }
+
         $order = DB::transaction(function () use ($table, $user, $data) {
+            $tableStatus = TableStatusEnum::tryFrom($data['table_status'] ?? '') ?? TableStatusEnum::Occupied;
+            $isReserved = $tableStatus === TableStatusEnum::Reserved;
+
             $order = Order::create([
                 'table_id' => $table->id,
                 'user_id' => $user->id,
-                'status' => OrderStatusEnum::Open,
+                'status' => $isReserved ? OrderStatusEnum::Reserved : OrderStatusEnum::Open,
                 'total_price' => 0,
-                'opened_at' => Carbon::now(),
+                'opened_at' => $isReserved ? null : Carbon::now(),
             ]);
 
             foreach ($data['items'] as $item) {
@@ -62,7 +69,7 @@ class OrderService extends Service
 
             $this->recalculateTotal($order);
 
-            $table->update(['status' => TableStatusEnum::Occupied]);
+            $table->update(['status' => $tableStatus]);
 
             return $order;
         });
@@ -79,12 +86,12 @@ class OrderService extends Service
 
     public function getDetailFromTable(Table $table): JsonResponse
     {
-        if($table->status !== TableStatusEnum::Occupied){
-            throw ErrorFilter::badRequestMessage('Table is not occupied.');
+        if (! in_array($table->status, [TableStatusEnum::Occupied, TableStatusEnum::Reserved])) {
+            throw ErrorFilter::badRequestMessage('Table has no active order.');
         }
 
         $order = Order::where('table_id', $table->id)
-            ->where('status', OrderStatusEnum::Open)
+            ->whereIn('status', [OrderStatusEnum::Open, OrderStatusEnum::Reserved])
             ->with(['items.foodItem'])
             ->first();
 
@@ -105,6 +112,18 @@ class OrderService extends Service
         $order->table?->update(['status' => TableStatusEnum::Available]);
 
         return $this->successResponse(null, 'Order closed successfully');
+    }
+
+    public function deleteOrder(Order $order): JsonResponse
+    {
+        if ($order->status !== OrderStatusEnum::Reserved) {
+            throw ErrorFilter::badRequestMessage('Only reserved orders can be deleted.');
+        }
+
+        $order->table?->update(['status' => TableStatusEnum::Available]);
+        $order->delete();
+
+        return $this->successResponse(null, 'Order deleted successfully');
     }
 
     public function recalculateTotal(Order $order): void

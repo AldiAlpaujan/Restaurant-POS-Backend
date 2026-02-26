@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Enums\OrderStatusEnum;
+use App\Enums\TableStatusEnum;
 use App\Exceptions\ErrorFilter;
 use App\Models\FoodItem;
 use App\Models\Order;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class OrderItemService extends Service
@@ -38,9 +40,17 @@ class OrderItemService extends Service
 
             $this->orderService->recalculateTotal($order);
 
+            if ($order->status === OrderStatusEnum::Reserved) {
+                $order->update([
+                    'status' => OrderStatusEnum::Open,
+                    'opened_at' => Carbon::now(),
+                ]);
+                $order->table?->update(['status' => TableStatusEnum::Occupied]);
+            }
+
             return $order;
         });
 
-        return $this->successResponse($trx->load('items'), 'Item added to order successfully', 201);
+        return $this->successResponse($trx->fresh()->load('items'), 'Item added to order successfully', 201);
     }
 }

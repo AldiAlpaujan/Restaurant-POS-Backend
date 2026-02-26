@@ -314,6 +314,7 @@ resources/views/
 | Method | Endpoint | Auth | Description |
 | --- | --- | --- | --- |
 | GET | `/api/tables` | No | List all tables with status |
+| PUT | `/api/tables/{table}/status` | Yes | Update table status manually |
 
 #### GET `/api/tables`
 
