@@ -29,13 +29,28 @@ class OrderItemService extends Service
                     throw ErrorFilter::badRequestMessage(message: "Food item '{$foodItem->name}' is not available.");
                 }
 
-                $order->items()->create([
-                    'food_item_id' => $foodItem->id,
-                    'quantity' => $item['quantity'],
-                    'price' => $foodItem->price,
-                    'subtotal' => $foodItem->price * $item['quantity'],
-                    'notes' => $item['notes'] ?? null,
-                ]);
+                /** @var \App\Models\OrderItem|null $existing */
+                $existing = $order->items()->where('food_item_id', $foodItem->id)->first();
+
+                if ($existing) {
+                    $newQty = $existing->quantity + $item['quantity'];
+                    $combinedNotes = collect([$existing->notes, $item['notes'] ?? null])
+                        ->filter()
+                        ->implode('. ');
+                    $existing->update([
+                        'quantity' => $newQty,
+                        'subtotal' => $existing->price * $newQty,
+                        'notes' => $combinedNotes ?: null,
+                    ]);
+                } else {
+                    $order->items()->create([
+                        'food_item_id' => $foodItem->id,
+                        'quantity' => $item['quantity'],
+                        'price' => $foodItem->price,
+                        'subtotal' => $foodItem->price * $item['quantity'],
+                        'notes' => $item['notes'] ?? null,
+                    ]);
+                }
             }
 
             $this->orderService->recalculateTotal($order);

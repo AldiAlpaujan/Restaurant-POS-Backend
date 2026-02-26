@@ -39,11 +39,16 @@ class OrderService extends Service
             throw ErrorFilter::badRequestMessage('Table is inactive and cannot accept orders.');
         }
 
-        $order = DB::transaction(function () use ($table, $user, $data) {
-            $tableStatus = TableStatusEnum::tryFrom($data['table_status'] ?? '') ?? TableStatusEnum::Occupied;
-            $isReserved = $tableStatus === TableStatusEnum::Reserved;
+        $tableStatus = TableStatusEnum::tryFrom($data['table_status'] ?? '') ?? TableStatusEnum::Occupied;
+        $isReserved = $tableStatus === TableStatusEnum::Reserved;
 
+        if (!$isReserved && empty($data['items'])) {
+            throw ErrorFilter::badRequestMessage('Items are required when creating a non-reserved order.');
+        }
+
+        $order = DB::transaction(function () use ($table, $user, $data, $tableStatus, $isReserved) {
             $order = Order::create([
+
                 'table_id' => $table->id,
                 'user_id' => $user->id,
                 'status' => $isReserved ? OrderStatusEnum::Reserved : OrderStatusEnum::Open,
@@ -51,7 +56,7 @@ class OrderService extends Service
                 'opened_at' => $isReserved ? null : Carbon::now(),
             ]);
 
-            foreach ($data['items'] as $item) {
+            foreach ($data['items'] ?? [] as $item) {
                 $foodItem = FoodItem::findOrFail($item['food_item_id']);
 
                 if (! $foodItem->is_available) {
